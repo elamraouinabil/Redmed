@@ -1,0 +1,63 @@
+
+CTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Admin - RDV</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f5f7fa;
+}
+
+h2 {
+    text-align: center;
+}
+
+.container {
+    max-width: 600px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.rdv {
+    border-bottom: 1px solid #ddd;
+    padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Liste des rendez-vous</h2>
+
+<div class="container" id="list"></div>
+
+<script>
+async function load() {
+    const res = await fetch('/api/appointments');
+    const data = await res.json();
+
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+
+    data.reverse().forEach(rdv => {
+        const div = document.createElement('div');
+        div.className = "rdv";
+        div.innerHTML = `
+            <strong>${rdv.name}</strong><br>
+            📞 ${rdv.phone}<br>
+            📅 ${rdv.date}
+        `;
+        list.appendChild(div);
+    });
+}
+
+load();
+</script>
+
+</body>
+</html>

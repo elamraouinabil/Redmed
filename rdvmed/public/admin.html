@@ -1,0 +1,31 @@
+
+CTYPE html>
+<html>
+<head>
+    <title>Admin RDV</title>
+</head>
+<body>
+
+<h2>Liste des rendez-vous</h2>
+<ul id="list"></ul>
+
+<script>
+async function load() {
+    const res = await fetch('/api/appointments');
+    const data = await res.json();
+
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+
+    data.forEach(rdv => {
+        const li = document.createElement('li');
+        li.textContent = rdv.name + " - " + rdv.date;
+        list.appendChild(li);
+    });
+}
+
+load();
+</script>
+
+</body>
+</html>

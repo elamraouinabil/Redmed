@@ -1,0 +1,113 @@
+
+CTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Cabinet Médical - Prise de RDV</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fa;
+    margin: 0;
+}
+
+.header {
+    background: #2c7be5;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.container {
+    max-width: 400px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #2c7be5;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #1a5edb;
+}
+
+.success {
+    color: green;
+    text-align: center;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Cabinet Médical</h2>
+    <p>Prise de rendez-vous en ligne</p>
+</div>
+
+<div class="container">
+
+<form id="form">
+    <input type="text" id="name" placeholder="Nom complet" required>
+    <input type="text" id="phone" placeholder="Téléphone" required>
+    <input type="datetime-local" id="date" required>
+    <button type="submit">Confirmer le rendez-vous</button>
+</form>
+
+<div class="success" id="msg"></div>
+
+</div>
+
+<script>
+document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+    const date = document.getElementById('date').value;
+
+    const data = { name, phone, date };
+
+    await fetch('/api/appointments', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+
+    // 👉 numéro du médecin (à modifier)
+    const doctorPhone = "212600000000";
+
+    // message WhatsApp
+    const message = `Bonjour docteur, je confirme mon rendez-vous.\nNom: ${name}\nTéléphone: ${phone}\nDate: ${date}`;
+
+    // ouvrir WhatsApp
+    window.location.href = `https://wa.me/${doctorPhone}?text=${encodeURIComponent(message)}`;
+});
+</script>
+<a href="https://wa.me/212600000000" target="_blank">
+    <button style="background:green;margin-top:10px;">
+        💬 Contacter sur WhatsApp
+    </button>
+</a>
+
+</body>
+</html>
+
