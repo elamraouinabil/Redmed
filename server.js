@@ -10,24 +10,35 @@ app.use(express.static('public'));
 
 const DB_FILE = 'db.json';
 
+// Initialisation DB
 if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify([]));
+    fs.writeFileSync(DB_FILE, JSON.stringify({
+        doctor: {
+            name: "Cabinet Médical",
+            speciality: "Médecin",
+            phone: "212600000000"
+        },
+        appointments: []
+    }, null, 2));
 }
 
+// Lire DB
 function readDB() {
     return JSON.parse(fs.readFileSync(DB_FILE));
 }
 
+// Écrire DB
 function writeDB(data) {
     fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
+// Ajouter RDV
 app.post('/api/appointments', (req, res) => {
     const { name, phone, date } = req.body;
 
     const db = readDB();
 
-    db.push({
+    db.appointments.push({
         id: Date.now(),
         name,
         phone,
@@ -39,10 +50,23 @@ app.post('/api/appointments', (req, res) => {
     res.send({ success: true });
 });
 
+// Lire RDV
 app.get('/api/appointments', (req, res) => {
-    res.send(readDB());
+    const db = readDB();
+    res.send(db.appointments);
 });
 
+// Infos médecin
+app.get('/api/doctor', (req, res) => {
+    const db = readDB();
+    res.send(db.doctor);
+});
 
+// Lancer serveur
 const PORT = process.env.PORT || 3000;
+
+app.get('/', (req, res) => {
+    res.send("RDVMed fonctionne ✅");
+});
+
 app.listen(PORT, () => console.log("Serveur OK"));

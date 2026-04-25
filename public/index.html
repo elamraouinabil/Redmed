@@ -59,10 +59,9 @@ button:hover {
 <body>
 
 <div class="header">
-    <h2>Cabinet Médical</h2>
-    <p>Prise de rendez-vous en ligne</p>
+    <h2 id="doctorName"></h2>
+    <p id="doctorSpeciality"></p>
 </div>
-
 <div class="container">
 
 <form id="form">
@@ -77,31 +76,29 @@ button:hover {
 </div>
 
 <script>
-document.getElementById('form').addEventListener('submit', async (e) => {
-    e.preventDefault();
 
-    const name = document.getElementById('name').value;
-    const phone = document.getElementById('phone').value;
-    const date = document.getElementById('date').value;
+connst resDoc = await fetch('/api/doctor');
+const doc = await resDoc.json();
 
-    const data = { name, phone, date };
+const message = `Bonjour docteur, je confirme mon rendez-vous.\nNom: ${name}\nDate: ${date}`;
 
-    await fetch('/api/appointments', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(data)
-    });
-
-    // 👉 numéro du médecin (à modifier)
-    const doctorPhone = "212600000000";
-
-    // message WhatsApp
-    const message = `Bonjour docteur, je confirme mon rendez-vous.\nNom: ${name}\nTéléphone: ${phone}\nDate: ${date}`;
-
-    // ouvrir WhatsApp
-    window.location.href = `https://wa.me/${doctorPhone}?text=${encodeURIComponent(message)}`;
-});
+window.location.href = `https://wa.me/${doc.phone}?text=${encodeURIComponent(message)}`;
 </script>
+<script>
+// charger infos médecin
+async function loadDoctor() {
+    const res = await fetch('/api/doctor');
+    const doc = await res.json();
+
+    document.getElementById('doctorName').innerText = doc.name;
+    document.getElementById('doctorSpeciality').innerText = doc.speciality;
+}
+
+// appel
+loadDoctor();
+</script>
+
+
 <a href="https://wa.me/212600000000" target="_blank">
     <button style="background:green;margin-top:10px;">
         💬 Contacter sur WhatsApp
