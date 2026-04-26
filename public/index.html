@@ -1,110 +1,80 @@
-
-CTYPE html>
-<html lang="fr">
+<!DOCTYPE html>
+<html>
 <head>
-<meta charset="UTF-8">
-<title>Cabinet Médical - Prise de RDV</title>
+    <meta charset="UTF-8">
+    <title>RDV Cabinet</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fa;
+            text-align: center;
+            padding: 20px;
+        }
 
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f5f7fa;
-    margin: 0;
-}
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
 
-.header {
-    background: #2c7be5;
-    color: white;
-    padding: 20px;
-    text-align: center;
-}
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+        }
 
-.container {
-    max-width: 400px;
-    margin: 40px auto;
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
-}
-
-input, button {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-}
-
-button {
-    background: #2c7be5;
-    color: white;
-    border: none;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-button:hover {
-    background: #1a5edb;
-}
-
-.success {
-    color: green;
-    text-align: center;
-    margin-top: 10px;
-}
-</style>
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+        }
+    </style>
 </head>
-
 <body>
 
-<div class="header">
-    <h2 id="doctorName"></h2>
+<div class="box">
+    <h2 id="doctorName">Chargement...</h2>
     <p id="doctorSpeciality"></p>
-</div>
-<div class="container">
 
-<form id="form">
-    <input type="text" id="name" placeholder="Nom complet" required>
-    <input type="text" id="phone" placeholder="Téléphone" required>
-    <input type="datetime-local" id="date" required>
-    <button type="submit">Confirmer le rendez-vous</button>
-</form>
+    <input type="text" id="name" placeholder="Votre nom">
+    <input type="text" id="phone" placeholder="Téléphone">
+    <input type="date" id="date">
 
-<div class="success" id="msg"></div>
-
+    <button onclick="book()">Prendre RDV</button>
 </div>
 
 <script>
-
-connst resDoc = await fetch('/api/doctor');
-const doc = await resDoc.json();
-
-const message = `Bonjour docteur, je confirme mon rendez-vous.\nNom: ${name}\nDate: ${date}`;
-
-window.location.href = `https://wa.me/${doc.phone}?text=${encodeURIComponent(message)}`;
-</script>
-<script>
-// charger infos médecin
 async function loadDoctor() {
     const res = await fetch('/api/doctor');
     const doc = await res.json();
 
     document.getElementById('doctorName').innerText = doc.name;
     document.getElementById('doctorSpeciality').innerText = doc.speciality;
+
+    window.doctorPhone = doc.phone;
 }
 
-// appel
+async function book() {
+    const name = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+    const date = document.getElementById('date').value;
+
+    await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, date })
+    });
+
+    const message = `Bonjour, je prends rendez-vous.\nNom: ${name}\nDate: ${date}`;
+
+    window.location.href = `https://wa.me/${window.doctorPhone}?text=${encodeURIComponent(message)}`;
+}
+
 loadDoctor();
 </script>
 
-
-<a href="https://wa.me/212600000000" target="_blank">
-    <button style="background:green;margin-top:10px;">
-        💬 Contacter sur WhatsApp
-    </button>
-</a>
-
 </body>
 </html>
-
