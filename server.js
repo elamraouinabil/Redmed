@@ -10,7 +10,7 @@ app.use(express.static('public'));
 
 const DB_FILE = 'db.json';
 
-// Initialisation DB
+// Init DB
 if (!fs.existsSync(DB_FILE)) {
     fs.writeFileSync(DB_FILE, JSON.stringify({
         doctor: {
@@ -62,11 +62,11 @@ app.get('/api/doctor', (req, res) => {
     res.send(db.doctor);
 });
 
-// Lancer serveur
-const PORT = process.env.PORT || 3000;
-
+// Page accueil
 app.get('/', (req, res) => {
-    res.send("RDVMed fonctionne ✅");
+    res.sendFile(__dirname + '/public/index.html');
 });
 
+// Lancer serveur
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log("Serveur OK"));
